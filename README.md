@@ -219,4 +219,4 @@ ClearLedger was built as a course project. The bundled financial records are syn
 
 ## License
 
-Add your preferred license (e.g., MIT, Apache-2.0, Proprietary).
+The original ClearLedger software and associated documentation are available under the [MIT License](LICENSE). Third-party dependencies and any externally sourced datasets retain their respective terms; the MIT license does not grant rights in material owned by others.
