@@ -193,6 +193,20 @@ The project follows these development and coding guardrails to keep implementati
 
 ---
 
+## Running automated tests
+
+From the repository root, install the project dependencies and run:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests use small fictional fixtures and do not require the bundled datasets or an API key.
+
+## Dataset and privacy notice
+
+ClearLedger was built as a course project. The bundled financial records are synthetic. Do not upload real personal financial records, payment card numbers or security codes to the repository. Use the project for educational and demonstration purposes, not as a substitute for professional financial advice.
+
 ## Future Improvements
 
 - Add confidence intervals for forecasts
