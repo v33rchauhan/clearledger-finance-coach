@@ -89,14 +89,13 @@ def _validate_columns(df: pd.DataFrame, required: list[str], source_name: str) -
 
 def _currency_to_float(series: pd.Series) -> pd.Series:
     """Convert '$1,234 ' style values to float."""
-    return (
-        series.astype(str)
+    cleaned = (
+        series.astype("string")
         .str.replace("$", "", regex=False)
         .str.replace(",", "", regex=False)
         .str.strip()
-        .replace({"": pd.NA, "nan": pd.NA})
-        .astype("Float64")
     )
+    return pd.to_numeric(cleaned, errors="coerce").astype("Float64")
 
 
 def _yes_no_to_bool(series: pd.Series) -> pd.Series:
@@ -160,24 +159,29 @@ def load_transactions_df(
     - `chunksize` for memory-safe processing on large data.
     """
 
-    date_columns = ["date"]
+    if limit is not None and limit < 0:
+        raise ValueError("limit must be non-negative")
+    if chunksize is not None and chunksize <= 0:
+        raise ValueError("chunksize must be positive")
+
+    read_options = {
+        "parse_dates": ["date"],
+        "dtype": {"zip": "string"},
+        "nrows": limit,
+        "low_memory": False,
+    }
 
     if chunksize is not None:
-        iterator = pd.read_csv(paths.transactions, parse_dates=date_columns, chunksize=chunksize, low_memory=False)
-
         def _normalized_chunks() -> Iterator[pd.DataFrame]:
-            for chunk in iterator:
-                _validate_columns(chunk, REQUIRED_COLUMNS["transactions"], paths.transactions.name)
-                yield _normalize_transactions(chunk)
+            with pd.read_csv(paths.transactions, chunksize=chunksize, **read_options) as iterator:
+                for chunk in iterator:
+                    _validate_columns(chunk, REQUIRED_COLUMNS["transactions"], paths.transactions.name)
+                    yield _normalize_transactions(chunk)
 
         return _normalized_chunks()
 
-    df = _read_csv(paths.transactions, parse_dates=date_columns)
+    df = pd.read_csv(paths.transactions, **read_options)
     _validate_columns(df, REQUIRED_COLUMNS["transactions"], paths.transactions.name)
-
-    if limit is not None:
-        df = df.head(limit).copy()
-
     return _normalize_transactions(df)
 
 
